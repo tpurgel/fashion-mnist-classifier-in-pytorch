@@ -163,8 +163,31 @@ def fit(model, loaders, epochs=5, lr=0.05, seed=42):
         "best_epoch": best_epoch,
     }
 
-# Step 8 - lr_range_test (not yet solved)
-# TODO: implement
+# Step 8 - lr_range_test
+def lr_range_test(make_model, loader, lrs, n_batches=20, seed=42):
+    # TODO: fresh seeded model per lr; mean loss over the first n_batches; return {lr: loss}.
+    hist = {}
+    loss_fn = nn.CrossEntropyLoss()
+    for lr in lrs:
+        torch.manual_seed(seed)
+        model = make_model()
+        opt = torch.optim.SGD(model.parameters(), lr=lr)
+        model.train()
+        losses = []
+
+        for i, (xb, yb) in enumerate(loader):     
+            if i == n_batches:                    
+                break
+            logits = model(xb)
+            loss = loss_fn(logits, yb)
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+            losses.append(loss.item())
+
+        hist[lr] = sum(losses) / len(losses)
+
+    return hist
 
 # Step 9 - random_search (not yet solved)
 # TODO: implement
