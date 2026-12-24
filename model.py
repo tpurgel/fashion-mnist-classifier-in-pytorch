@@ -80,8 +80,25 @@ def make_loaders(data, batch_size=64, val_size=2000, seed=42):
         "sizes": (len(y_train), len(y_val), len(data["y_test"]))
     }
 
-# Step 4 - MLP (not yet solved)
-# TODO: implement
+# Step 4 - MLP
+class MLP(nn.Module):
+    def __init__(self, hidden1=300, hidden2=100, n_classes=10):
+        super().__init__()
+        # TODO: fc1 (784 -> hidden1), fc2 (hidden1 -> hidden2), out (hidden2 -> n_classes)
+        self.fc1 = nn.Linear(784, hidden1)
+        self.fc2 = nn.Linear(hidden1, hidden2)
+        self.out = nn.Linear(hidden2, n_classes)
+
+    def forward(self, x):
+        # TODO: flatten, ReLU after fc1 and fc2, return logits
+        x = x.flatten(start_dim=1)      # (batch, 28, 28) -> (batch, 784)
+        x = torch.relu(self.fc1(x))
+        x = torch.relu(self.fc2(x))
+        return self.out(x)   
+
+def count_parameters(model):
+    # TODO: number of trainable parameters as an int
+    return sum([p.numel() for p in model.parameters()])
 
 # Step 5 - train_one_epoch (not yet solved)
 # TODO: implement
