@@ -133,8 +133,35 @@ def evaluate(model, loader, loss_fn):
 
     return total_loss / n, correct / n
 
-# Step 7 - fit (not yet solved)
-# TODO: implement
+# Step 7 - fit
+def fit(model, loaders, epochs=5, lr=0.05, seed=42):
+    # TODO: seeded SGD training with a validation pass per epoch; restore the best-val-accuracy weights; return history.
+    torch.manual_seed(seed)
+    loss_fn = nn.CrossEntropyLoss()
+    optimizer = torch.optim.SGD(model.parameters(), lr=lr)
+    best_acc, best_epoch = -1, 0
+    train_loss = []
+    val_loss = []
+    val_accuracy = []
+    for epoch in range(epochs):
+        train_loss.append(train_one_epoch(model, loaders["train"], loss_fn, optimizer))
+        val_loss_, val_accuracy_ = evaluate(model, loaders["val"], loss_fn)
+        val_loss.append(val_loss_)
+        val_accuracy.append(val_accuracy_)
+
+        if val_accuracy[-1] > best_acc:
+            best_acc = val_accuracy[-1]
+            best_epoch = epoch
+            model_state = copy.deepcopy(model.state_dict())
+
+    model.load_state_dict(model_state)
+
+    return {
+        "train_loss": train_loss,
+        "val_loss": val_loss,
+        "val_acc": val_accuracy,
+        "best_epoch": best_epoch,
+    }
 
 # Step 8 - lr_range_test (not yet solved)
 # TODO: implement
