@@ -189,8 +189,32 @@ def lr_range_test(make_model, loader, lrs, n_batches=20, seed=42):
 
     return hist
 
-# Step 9 - random_search (not yet solved)
-# TODO: implement
+# Step 9 - random_search
+import torch
+def random_search(loaders, n_trials=4, epochs=2, seed=42):
+    # TODO: seeded random configurations of (hidden1, hidden2, lr); fit each; return trials and the best.
+    rng = np.random.default_rng(seed)
+    trials = []
+
+    for _ in range(n_trials):
+        hidden1 = rng.choice([100, 200, 300])
+        hidden2 = rng.choice([50, 100])
+        lr = rng.choice([0.01, 0.05, 0.1])
+        torch.manual_seed(seed)
+        model = MLP(hidden1, hidden2)
+        hist = fit(model, loaders, epochs, lr, seed)
+        
+        best_epoch = hist["best_epoch"]
+        val_acc = hist["val_acc"][best_epoch]
+        trials.append({
+            "hidden1": hidden1,
+            "hidden2": hidden2,
+            "lr": lr,
+            "val_acc": val_acc,
+        })
+
+    best = max(trials, key=lambda t: t["val_acc"])
+    return {"trials": trials, "best": best}
 
 # Step 10 - test_accuracy (not yet solved)
 # TODO: implement
